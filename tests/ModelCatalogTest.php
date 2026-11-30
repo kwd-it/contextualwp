@@ -60,6 +60,7 @@ class ModelCatalogTest extends TestCase {
                 ],
                 'claude'  => [
                     'claude-sonnet-4-5' => '2026-11-30',
+                    'claude-opus-4-5'   => '2027-01-22',
                 ],
                 'mistral' => [
                     'mistral-small-2506'  => '2026-07-31',
