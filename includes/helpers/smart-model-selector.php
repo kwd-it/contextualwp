@@ -100,6 +100,26 @@ class Smart_Model_Selector {
     ];
 
     /**
+     * Smart-selection tier whose model replaces a retired legacy ID at request time.
+     *
+     * Once the retirement date in {@see self::$retiring_models} has arrived, the vendor
+     * rejects the ID, so requests are sent to the plugin's current model for the same family
+     * and size instead. The saved setting is never changed. Claude Opus 4.7 and Sonnet 4.6
+     * take the same Messages API request the plugin sends (no sampling parameters) at the
+     * same list price as the 4.5 models; Opus 4.7's newer tokenizer counts about 30% more
+     * tokens for the same text (Anthropic model deprecations and pricing pages, checked
+     * 2026-11-30). Approved in stewardship proposal kwd-it/contextual-stewardship#9.
+     *
+     * @var array<string, array<string, string>> Provider => [ retired model ID => tier key ].
+     */
+    private static $retired_model_successor_tiers = [
+        'claude' => [
+            'claude-opus-4-5'   => 'large',
+            'claude-sonnet-4-5' => 'mini',
+        ],
+    ];
+
+    /**
      * Default token thresholds for model selection
      * 
      * @since 0.2.0
@@ -580,6 +600,32 @@ class Smart_Model_Selector {
      */
     private static function is_retiring_model( $provider, $model ) {
         return isset( self::$retiring_models[ $provider ][ $model ] );
+    }
+
+    /**
+     * Model ID to send for a request: the same-family successor when the vendor has
+     * retired the given ID, otherwise the ID unchanged.
+     *
+     * Applies only to IDs listed in {@see self::$retired_model_successor_tiers}, and only
+     * from their retirement date (UTC). Supported models are always returned unchanged.
+     *
+     * @param string      $provider Provider slug.
+     * @param string      $model    Model ID from settings or smart selection.
+     * @param string|null $today    Date to compare against (Y-m-d); defaults to today in UTC.
+     * @return string
+     */
+    public static function resolve_retired_model( $provider, $model, $today = null ) {
+        if ( ! is_string( $provider ) || ! is_string( $model ) ) {
+            return $model;
+        }
+        $tier       = self::$retired_model_successor_tiers[ $provider ][ $model ] ?? null;
+        $retirement = self::$retiring_models[ $provider ][ $model ] ?? null;
+        $successor  = $tier !== null ? ( self::$model_mapping[ $provider ][ $tier ] ?? null ) : null;
+        if ( $retirement === null || ! is_string( $successor ) || $successor === '' ) {
+            return $model;
+        }
+        $today = is_string( $today ) && $today !== '' ? $today : gmdate( 'Y-m-d' );
+        return strcmp( $today, $retirement ) >= 0 ? $successor : $model;
     }
 
     /**

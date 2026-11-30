@@ -121,6 +121,8 @@ class Generate_Context {
                     }
                     break;
                 case 'claude':
+                    // A saved model the vendor has retired is sent as its same-family successor.
+                    $model = Smart_Model_Selector::resolve_retired_model( 'claude', $model );
                     $ai_payload = apply_filters( 'contextualwp_ai_payload', [
                         'model' => $model,
                         'max_tokens' => $max_tokens,
@@ -289,6 +291,8 @@ class Generate_Context {
                 }
                 break;
             case 'claude':
+                // A saved model the vendor has retired is sent as its same-family successor.
+                $model = Smart_Model_Selector::resolve_retired_model( 'claude', $model );
                 $ai_payload = apply_filters( 'contextualwp_ai_payload', [
                     'model' => $model,
                     'max_tokens' => $max_tokens,
