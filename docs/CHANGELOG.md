@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mistral Large 4 always reasons (it does not accept `reasoning_effort: "none"`), so requests to it send `reasoning_effort: "low"` to keep reasoning tokens and latency within the plugin's token and timeout limits. Requests to every other Mistral model are unchanged.
 
 ### Fixed
+- `claude-opus-4-5` is classified as retiring (Anthropic deprecated `claude-opus-4-5-20251101`, which includes the undated `claude-opus-4-5` ID, on 2026-11-23 and retires it on 2027-01-22) and is never used automatically; it remains accepted as a legacy saved setting. Claude tiers and defaults are unchanged. Source: Anthropic model deprecations page, checked 2026-11-30.
 - Mistral replies are read from the `text` chunks when `message.content` is a list of chunks, as it is when a model reasons, so the answer is returned as text and the `thinking` trace is never used. A plain-string `content` is returned unchanged, and a response with no text now returns an error instead of a non-text value.
 
 ## [1.3.7] - 2026-10-14

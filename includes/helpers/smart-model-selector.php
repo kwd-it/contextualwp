@@ -75,6 +75,8 @@ class Smart_Model_Selector {
      * (gpt-5.4-nano, announced 2026-10-01, shutdown 2027-04-01, replacement gpt-6-luna).
      * Checked 2026-11-02: Mistral models overview and model cards (mistral-medium-3-5 and
      * mistral-large-2512, deprecated 2026-10-31, retirement 2027-04-30, alternative Mistral Large 4).
+     * Checked 2026-11-30: Anthropic model deprecations page (claude-opus-4-5-20251101, which
+     * includes the undated claude-opus-4-5 ID, deprecated 2026-11-23, retirement 2027-01-22).
      *
      * @var array<string, array<string, string>> Provider => [ model ID => retirement date (Y-m-d) ].
      */
@@ -87,6 +89,7 @@ class Smart_Model_Selector {
         ],
         'claude'  => [
             'claude-sonnet-4-5' => '2026-11-30',
+            'claude-opus-4-5'   => '2027-01-22',
         ],
         'mistral' => [
             'mistral-small-2506'  => '2026-07-31',
